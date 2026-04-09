@@ -1,0 +1,145 @@
+﻿@using StamfordLearnHub.Models;
+@model cloudscribe.Pagination.Models.PagedResult<AcademicResource>
+    <!-- ===== HERO ===== -->
+    <section class="page-header"
+             style="background:url('@Url.Content("~/img/brainstorm-meeting.jpg")') center/cover no-repeat;">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <h2>📚 University Journals</h2>
+            <p>Explore academic research, technology insights, and business studies.</p>
+        </div>
+    </section>
+
+    <!-- ===== FILTER BAR ===== -->
+    <section class="journal-filter container">
+
+        <form method="get" asp-action="Journal" class="filter-flex">
+
+            <!-- 🔍 Search -->
+            <input type="text"
+                   name="search"
+                   id="journalSearch"
+                   placeholder="🔍 Search journals..."
+                   value="@Context.Request.Query["search"]" />
+
+            <!-- 📘 Subject dropdown -->
+            <select name="subjectId" onchange="this.form.submit()">
+                <option value="">All Subjects</option>
+                @foreach (var subject in ViewBag.Subjects)
+            {
+                <option value="@subject.Id"
+                        selected="@(Context.Request.Query["subjectId"] == subject.Id.ToString())">
+                    @subject.Name
+                </option>
+            }
+            </select>
+
+            <!-- 📅 Year dropdown (NEW) -->
+            <select name="year" id="yearDropdown" onchange="this.form.submit()">
+                <option value="">All Years</option>
+            </select>
+
+        </form>
+
+    </section>
+    <!-- ===== JOURNAL GRID ===== -->
+    <section class="journal-section container">
+        <div class="journal-grid" id="journalGrid">
+
+            @foreach (var item in Model.Data)
+        {
+            <div class="journal-card resource-card"
+                 data-title="@item.Title">
+
+                <div class="journal-img">
+                    <img src="@(string.IsNullOrEmpty(item.ImagePath)
+                ? Url.Content("~/img/no-photos.png")
+                : Url.Content("~/" + item.ImagePath))"
+                         alt="Journal"
+                         onerror="this.onerror=null; this.src='/img/no-photos.png';">
+                </div>
+                <div class="journal-body">
+
+                    <span class="journal-badge">
+                        @item.Subject?.Name
+                    </span>
+
+                    <h3>@item.Title</h3>
+
+                    <p>
+                        @(item.Description?.Length > 100
+                            ? item.Description.Substring(0, 100) + "..."
+                            : item.Description)
+                    </p>
+
+                    <div class="journal-meta">
+                        <span>📅 @item.Date.ToString("dd MMM yyyy")</span>
+
+                        <!-- ✅ IMPORTANT -->
+                        <a asp-action="JournalDetails"
+                           asp-route-id="@item.Id"
+                           class="btn-read">
+                            Read More
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+        </div>
+    </section>
+
+
+
+
+    <!-- ================= JS ================= -->
+    <script>
+        window.addEventListener("load", function () {
+
+            const searchBar = document.getElementById("journalSearch");
+
+            function getCards() {
+                return document.querySelectorAll(".resource-card");
+            }
+
+            searchBar.addEventListener("input", () => {
+                const query = searchBar.value.toLowerCase();
+                const cards = getCards();
+
+                cards.forEach(card => {
+                    const title = card.dataset.title.toLowerCase();
+
+                    if (title.includes(query)) {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+            });
+
+        });
+    </script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const yearDropdown = document.getElementById("yearDropdown");
+        const currentYear = new Date().getFullYear();
+        const selectedYear = "@Context.Request.Query["year"]";
+
+        // generate current → last 5 years
+        for (let i = 0; i < 6; i++) {
+            const year = currentYear - i;
+
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = year;
+
+            if (selectedYear == year.toString()) {
+                option.selected = true;
+            }
+
+            yearDropdown.appendChild(option);
+        }
+    });
+    </script>

@@ -1,0 +1,159 @@
+﻿@using StamfordLearnHub.Models
+@model StamfordLearnHub.Models.MakePost
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<!-- ========================= HERO SECTION ========================= -->
+<section class="blog-hero"
+         style="background:url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <h1>@Model.Title</h1>
+        <p class="date">@Model.Date.ToString("MMMM dd, yyyy")</p>
+    </div>
+</section>
+
+<!-- ========================= BLOG DETAILS ========================= -->
+<section class="blog-details container">
+
+    <!-- FEATURED IMAGE -->
+    <div class="featured-image">
+        @if (ViewBag.gallery != null && Model.ImagePath != null)
+        {
+            var galleryList = (ViewBag.gallery as IEnumerable<StamfordLearnHub.Models.Gallery>)?.ToList();
+            var firstImg = galleryList?.FirstOrDefault()?.ImagePath;
+           
+            <img src="~/@firstImg" alt="@Model.Title" />
+        }
+        else
+        {
+            <img src="~/uploadimages/No_Image_Avail.png" alt="No Image" />
+        }
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-wrapper">
+        <div class="blog-meta">
+            <span>📂 <strong>@Model.Category?.Name</strong></span>
+        </div>
+
+        <div class="blog-description">
+            @Html.Raw(Model.Description)
+        </div>
+    </div>
+
+    <!-- ========================= GALLERY SECTION ========================= -->
+    <h3 class="gallery-heading">📸 Photo Gallery</h3>
+
+    <div class="gallery-grid">
+        @if (ViewBag.gallery != null && Model.ImagePath != null)
+        {
+            foreach (var img in ViewBag.gallery)
+            {
+                <div class="gallery-item">
+                    <img src="~/@img.ImagePath" alt="Gallery Image" />
+                </div>
+            }
+        }
+        else
+        {
+            <div class="gallery-item">
+                <img src="~/uploadimages/No_Image_Avail.png" />
+            </div>
+        }
+    </div>
+
+</section>
+
+<!-- ========================= CSS STYLING ========================= -->
+<style>
+    /* HERO */
+    .blog-hero {
+        position: relative;
+        padding: 120px 0;
+        color: #fff;
+        text-align: center;
+    }
+
+    .blog-hero .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .blog-hero .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+
+    .blog-hero h1 {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .blog-hero .date {
+        font-size: 18px;
+        opacity: 0.85;
+    }
+
+    /* MAIN DETAILS */
+    .blog-details {
+        max-width: 900px;
+        margin: 60px auto;
+    }
+
+    .featured-image img {
+        width: 100%;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        margin-bottom: 35px;
+    }
+
+    .content-wrapper {
+        margin-bottom: 45px;
+    }
+
+    .blog-meta {
+        color: #6b7280;
+        margin-bottom: 10px;
+        font-size: 17px;
+    }
+
+    .blog-description {
+        font-size: 17px;
+        line-height: 1.8;
+        color: #333;
+        margin-top: 15px;
+    }
+
+    /* GALLERY */
+    .gallery-heading {
+        font-size: 26px;
+        font-weight: 700;
+        margin-top: 50px;
+    }
+
+    .gallery-grid {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 14px;
+        transition: 0.3s;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    }
+
+    .gallery-item:hover img {
+        transform: scale(1.06);
+    }
+
+</style>

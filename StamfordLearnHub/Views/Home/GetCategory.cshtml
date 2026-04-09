@@ -1,0 +1,82 @@
+﻿@using StamfordLearnHub.Models;
+@model cloudscribe.Pagination.Models.PagedResult<MakePost>
+<link href="~/css/style.css" rel="stylesheet" />
+<!-- ===== HERO ===== -->
+<section class="page-header"
+         style="background:url('@Url.Content("~/img/brainstorm-meeting.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>📢 University Notices</h2>
+        <p>Stay updated with the latest announcements and important updates.</p>
+    </div>
+</section>
+
+<!-- ===== SEARCH BAR ===== -->
+<section class="notice-search container">
+    <input type="text" id="noticeSearch"
+           placeholder="🔍 Search notices...">
+</section>
+
+<!-- ===== NOTICE GRID ===== -->
+<section class="notice-section container">
+
+    @if (!Model.Data.Any())
+    {
+        <div class="alert alert-info text-center">
+            No notices available right now.
+        </div>
+    }
+    else
+    {
+        <div class="notice-grid" id="noticeGrid">
+
+            @foreach (var notice in Model.Data)
+            {
+                var isNew = (DateTime.Now - notice.Date).TotalDays <= 7;
+
+                <div class="notice-card"
+                     data-title="@notice.Title.ToLower()">
+
+                    <div class="notice-card-body">
+
+                        <!-- badge -->
+                        <div class="notice-top">
+                            <span class="notice-date">
+                                📅 @notice.Date.ToString("dd MMM yyyy")
+                            </span>
+
+                            @if (notice.IsApproved)
+                            {
+                                <span class="badge-important">Important</span>
+                            }
+                            else if (isNew)
+                            {
+                                <span class="badge-new">New</span>
+                            }
+                        </div>
+
+                        <!-- title -->
+                        <h3>@notice.Title</h3>
+
+                        <!-- description -->
+                        <p>
+                            @(notice.Description.Length > 140
+                                ? notice.Description.Substring(0, 140) + "..."
+                                : notice.Description)
+                        </p>
+
+                        <!-- button -->
+                        <a asp-action="GetCategoryDetails"
+                           asp-route-id="@notice.Id"
+                           class="btn-view">
+                            View Details →
+                        </a>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+
+</section>

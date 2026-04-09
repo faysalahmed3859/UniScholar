@@ -1,0 +1,103 @@
+﻿@model List<Notification>
+@{
+    ViewData["Title"] = "Your Notifications";
+}
+
+<!-- 🌟 Hero Section (Professional) -->
+<section class="resources-hero"
+         style="background: url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat; position: relative;">
+    <div class="hero-overlay"
+         style="background: rgba(0, 0, 0, 0.55); position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+    </div>
+
+    <div class="container position-relative text-center text-white py-5" style="z-index: 5;">
+        <h1 class="display-5 fw-bold">Your Notifications</h1>
+        <p class="lead">Stay updated with the latest alerts, updates & activities.</p>
+    </div>
+
+</section>
+
+
+
+<!-- Notification List Section -->
+<div class="container my-5" style="margin-top:25px">
+    <!-- ⭐ Filter Buttons -->
+    <div class="mb-4 text-center">
+        <button id="btn-all" class="btn btn-outline-primary filter-btn active" onclick="filterNotifications('all')">All</button>
+        <button id="btn-unread" class="btn btn-outline-warning filter-btn" onclick="filterNotifications('unread')">Unread</button>
+        <button id="btn-read" class="btn btn-outline-success filter-btn" onclick="filterNotifications('read')">Read</button>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center py-4">
+            <i class="fas fa-info-circle"></i> No new notifications at the moment.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var n in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="notification-card @(n.IsRead ? "read" : "unread")">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-bell me-2"
+                               style="font-size: 1.4rem; color:@(n.IsRead ? "#28a745" : "#ffc107");"></i>
+
+                            <span class="notification-title">@n.Title</span>
+
+                            <span class="ms-auto status-pill text-white"
+                                  style="background:@(n.IsRead ? "#28a745" : "#ffc107")">
+                                @(n.IsRead ? "Read" : "Unread")
+                            </span>
+                        </div>
+
+                        <p class="text-muted mb-3">@n.Message</p>
+
+                        <small class="text-secondary">
+                            <i class="fas fa-clock"></i> @n.DateCreated.ToLocalTime().ToString("MMM dd, yyyy • h:mm tt")
+                        </small>
+
+                        @if (!n.IsRead)
+                        {
+                            <form asp-action="MarkAsRead" method="post" class="mt-3">
+                                <input type="hidden" name="id" value="@n.Id" />
+                                <button class="btn btn-sm btn-primary px-3" type="submit">
+                                    <i class="fas fa-check"></i> Mark as Read
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    // 🔥 Animation: Smooth fade-out + shrink when marking as read
+    function markAsRead(id, cardElement) {
+        cardElement.classList.add("fade-out");
+
+        setTimeout(() => {
+            document.getElementById("form-" + id).submit();
+        }, 600); // match CSS animation duration
+    }
+
+    // 🔥 Filter Notifications (All / Read / Unread)
+    function filterNotifications(type) {
+        document.querySelectorAll(".notif-card").forEach(card => {
+            if (type === "all") {
+                card.style.display = "block";
+            } else {
+                const status = card.getAttribute("data-status");
+                card.style.display = (status === type) ? "block" : "none";
+            }
+        });
+
+        // Active button UI
+        document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+        document.getElementById("btn-" + type).classList.add("active");
+    }
+</script>

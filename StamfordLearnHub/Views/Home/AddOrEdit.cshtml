@@ -1,0 +1,394 @@
+﻿@model StamfordLearnHub.ViewModels.MakePostVm
+
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create MakePost" : "Edit MakePost";
+}
+<!-- Hero Section -->
+<section class="resources-hero" style="background: url('@Url.Content("~/img/resourse.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>📘 Upload Events & Programs</h2>
+        <p>Submit  Events & Programs materials with a clean and structured layout.</p>
+    </div>
+</section>
+<!-- New Designed AddOrEdit Page (Following Resource Page Design Style) -->
+<section class="form-wrapper">
+    <form id="noticeForm" asp-action="AddOrEdit" method="post" enctype="multipart/form-data">
+
+        <!-- GLOBAL SUMMARY -->
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="custom-alert info">
+                <h4 class="fw-bold">@ViewBag.ErrorTitle</h4>
+                @Html.Raw(ViewBag.ErrorMessage)
+            </div>
+        }
+
+        <!-- SECTION 1 -->
+        <div class="section-header">
+            <h3>Basic Information</h3>
+            <p>Please fill out all required fields below.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <div class="form-group">
+                <input type="hidden" asp-for="Id" />
+                <label>Title</label>
+                <input asp-for="Title" type="text" placeholder="Enter notice title">
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input asp-for="Date" id="datePicker" type="text" placeholder="Select date">
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <input asp-for="Link" type="text" placeholder="Enter Event Location">
+                <span asp-validation-for="Link" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select asp-for="CategoryId" asp-items="@ViewBag.Category"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section-header">
+            <h3>Upload Gallery</h3>
+            <p>Upload related gallery images.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Gallery Images</label>
+
+                <div class="upload-box modern-upload" id="imageUploadBox">
+                    <div class="upload-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h4>Upload Images</h4>
+                    <p>Click or drag & drop files here</p>
+
+                    <input asp-for="Galleries" type="file" id="imageInput" accept="image/*" multiple hidden>
+                </div>
+
+                <span asp-validation-for="Galleries" class="text-danger"></span>
+
+                <div id="imagePreview" class="preview-grid"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select asp-for="MakepostStatus">
+                    <option value="Enable">Enable</option>
+                    <option value="Disable">Disable</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section-header">
+            <h3>Description</h3>
+            <p>Provide a detailed description for this notice or event.</p>
+        </div>
+
+        <div class="grid-1">
+            <div class="form-group">
+                <label>Description</label>
+                <textarea asp-for="Description" placeholder="Write detailed description..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Upload Event</button>
+        
+    </form>
+</section>
+
+<style>
+    /* Import the same design system as your Resource Page */
+    
+    /* Wrapper */
+    .form-wrapper {
+        max-width: 780px;
+        margin: 50px auto;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        border: 1px solid #e5e7eb;
+    }
+
+    /* Section Title */
+    .section-header {
+        margin: 0 0 25px;
+    }
+
+        .section-header h3 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e1e1e;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-bottom: 30px;
+    }
+
+    .grid-1 {
+        margin-bottom: 30px;
+    }
+
+    /* Input Controls */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            border: 1px solid #d1d5db;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            font-size: 14px;
+            transition: 0.25s ease;
+        }
+
+            .form-group input:focus,
+            .form-group select:focus,
+            .form-group textarea:focus {
+                border-color: #4f46e5;
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+                outline: none;
+            }
+
+    textarea {
+        min-height: 130px;
+    }
+
+    /* Upload Box */
+    .upload-box {
+        border: 2px dashed #c7c7c7;
+        padding: 25px;
+        text-align: center;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+
+        .upload-box:hover {
+            border-color: #333;
+        }
+
+    .upload-icon i {
+        font-size: 50px;
+        margin-bottom: 10px;
+        color: #666;
+    }
+
+  
+
+    .preview-grid {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .preview-grid img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+    .submit-btn {
+        width: 200px;
+        padding: 12px;
+        background: #333;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: block;
+        margin: auto;
+        margin-top: 20px;
+    }
+    /* small preview styles (match earlier suggestions) */
+    .preview-grid {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .preview-item {
+        width: 120px;
+        height: 110px;
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #eee;
+    }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    .upload-box.drag-active {
+        border-color: #007bff !important;
+        background: #eef6ff;
+    }
+
+    .submit-btn {
+        width: 200px;
+        padding: 12px;
+        background: #333;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: block;
+        margin: auto;
+        margin-top: 20px;
+    }
+
+        .submit-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+
+        
+</style>
+<script>
+        document.addEventListener("DOMContentLoaded", function () {
+        flatpickr("#datePicker", {
+            dateFormat: "Y-m-d",
+            defaultDate: new Date()
+        });
+    });
+
+</script>
+<script>
+
+
+    // --------------- CLICK TO OPEN INPUT ---------------
+    document.getElementById("imageUploadBox").onclick = () =>
+        document.getElementById("imageInput").click();
+
+   
+
+
+    // --------------- IMAGE INPUT CHANGE ---------------
+    document.getElementById("imageInput").addEventListener("change", function () {
+        imageFiles = [...imageFiles, ...this.files];
+        previewImages();
+    });
+
+    
+
+    // --------------- IMAGE PREVIEW FUNCTION ---------------
+    function previewImages() {
+        const preview = document.getElementById("imagePreview");
+        preview.innerHTML = "";
+
+        imageFiles.forEach((file, index) => {
+            if (!file.type.startsWith("image/")) return;
+
+            const url = URL.createObjectURL(file);
+
+            const div = document.createElement("div");
+            div.className = "preview-item";
+
+            div.innerHTML = `
+                <img src="${url}">
+                <div class="delete-btn" onclick="deleteImage(${index})">×</div>
+            `;
+
+            preview.appendChild(div);
+        });
+    }
+
+
+
+
+    // --------------- DELETE IMAGE FUNCTION ---------------
+    function deleteImage(index) {
+        imageFiles.splice(index, 1);   // Remove file from array
+        previewImages();               // Refresh preview
+    }
+
+
+   
+
+
+    // --------------- DRAG & DROP SUPPORT ---------------
+    function enableDrag(boxId, inputId, type) {
+        const box = document.getElementById(boxId);
+        const input = document.getElementById(inputId);
+
+        box.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            box.classList.add("dragover");
+        });
+
+        box.addEventListener("dragleave", function () {
+            box.classList.remove("dragover");
+        });
+
+        box.addEventListener("drop", function (e) {
+            e.preventDefault();
+            box.classList.remove("dragover");
+
+            const droppedFiles = [...e.dataTransfer.files];
+
+            if (type === "image") {
+                imageFiles = [...imageFiles, ...droppedFiles];
+                previewImages();
+            } else {
+                pdfFiles = [...pdfFiles, ...droppedFiles];
+                previewPDFs();
+            }
+        });
+    }
+
+    // Enable drag and drop
+    enableDrag("imageUploadBox", "imageInput", "image");
+</script>

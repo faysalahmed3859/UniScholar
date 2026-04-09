@@ -1,0 +1,32 @@
+﻿<nav class="pagination-wrapper">
+    <cs-pager cs-paging-pagenumber="@Model.PageNumber"
+              cs-paging-totalitems="@Model.TotalItems"
+              cs-paging-pagesize="@Model.PageSize"
+              cs-pagenumber-param="pagenumber"
+              asp-controller="@ViewData["Controller"]"
+              asp-action="@ViewData["Action"]"
+              cs-pager-ul-class="custom-pagination"
+              cs-pager-li-current-class="active"
+              cs-pager-li-other-class="page-item"
+              cs-pager-li-non-active-class="disabled"
+              cs-pager-link-current-class="page-link"
+              cs-pager-link-other-class="page-link"
+              cs-first-page-text="«"
+              cs-last-page-text="»"
+              cs-previous-page-text="‹"
+              cs-next-page-text="›">
+    </cs-pager>
+</nav>
+
+@*<cs-pager cs-paging-pagenumber=Model.PageNumber
+          cs-paging-totalitems=Model.TotalItems
+          cs-paging-pageSize=Model.PageSize
+          cs-pagenumber-param="pagenumber"
+          asp-area="Admin"
+          asp-controller="Home"
+          asp-action="Index"
+          cs-pager-li-current-class="page-item active"
+          cs-pager-li-other-class="page-item"
+          cs-pager-li-non-active-class="page-item disabled"
+          cs-pager-link-current-class="page-link"
+          cs-pager-link-other-class="page-link"></cs-pager>*@

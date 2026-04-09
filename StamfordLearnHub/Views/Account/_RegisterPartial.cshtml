@@ -1,0 +1,39 @@
+﻿@model StamfordLearnHub.ViewModels.RegistrerViewModel
+@{
+    Layout = null;
+}
+
+<div class="right">
+    <h2>Sign Up</h2>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="custom-alert info">
+            <h4 class="fw-bold">@ViewBag.ErrorTitle</h4>
+            @Html.Raw(ViewBag.ErrorMessage)
+        </div>
+    }
+
+    <form method="post" id="registerForm" action="/Account/Register">
+
+        <input asp-for="FirstName" type="text" placeholder="Full Name" class="form-control">
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+
+        <input asp-for="Email" type="email" placeholder="Email" class="form-control">
+        <span asp-validation-for="Email" class="text-danger"></span>
+
+        <input asp-for="phoneNumber" type="text" placeholder="Phone Number" class="form-control">
+        <span asp-validation-for="phoneNumber" class="text-danger"></span>
+
+        <input asp-for="Department" type="text" placeholder="Department" class="form-control">
+        <span asp-validation-for="Department" class="text-danger"></span>
+
+        <input asp-for="Password" type="password" placeholder="Password" class="form-control">
+        <span asp-validation-for="Password" class="text-danger"></span>
+
+        <input asp-for="ComfirmPassword" type="password" placeholder="Confirm Password" class="form-control">
+        <span asp-validation-for="ComfirmPassword" class="text-danger"></span>
+
+        <button type="submit" class="btn btn-primary w-100 mt-3">Create Account</button>
+    </form>
+</div>

@@ -1,0 +1,149 @@
+﻿@using StamfordLearnHub.ViewModels
+@model StamfordLearnHub.ViewModels.UserProfileViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> signInManager;
+@inject UserManager<ApplicationUser> UserManager
+*@{
+    var currentuser = await UserManager.GetUserAsync(User);
+}
+
+
+
+<!-- ================= COVER PHOTO ================= -->
+<section class="profile-cover">
+    <img src="~/img/stamford.jpg" alt="cover">
+    <button class="cover-edit-btn"><i class="fas fa-camera"></i> Edit Cover Photo</button>
+</section>
+
+<!-- ================= PROFILE SECTION ================= -->
+<section class="profile-container">
+
+    <div class="profile-header">
+        <div class="profile-picture">
+            @if (!string.IsNullOrEmpty(Model.User?.UserImagePath))
+            {
+                <img src="~/@Model.User.UserImagePath" alt="profile" />
+            }
+            else
+            {
+                <img src="~/img/no-photos.png" alt="Default" />
+            }
+            <span class="profile-edit-icon"><i class="fas fa-camera"></i></span>
+        </div>
+        <div class="profile-info">
+            @if (currentuser != null)
+            {
+                <h2>@currentuser.FirstName</h2>
+            }
+            <p>Student · Stamford University Bangladesh</p>
+           <p>@Model.User?.UserName</p>
+
+            <div class="profile-buttons-pro">
+
+                <a asp-controller="Home" asp-action="AddOrEditResorce" class="btn-pro academic">
+                    <div class="icon"><i class="fas fa-book">📘</i></div>
+                    <span>Upload Academic Post</span>
+                </a>
+
+                <a asp-controller="Home" asp-action="AddOrEdit" class="btn-pro events">
+                    <div class="icon"><i class="fas fa-calendar-alt">📅</i></div>
+                    <span>Upload Events & Programs</span>
+                </a>
+
+                <a asp-controller="Home" asp-action="Edituser"
+                asp-route-id="@Model.User.Id" class="btn-pro edit">
+                    <div class="icon"><i class="fas fa-user-cog">✏️</i></div>
+                    <span>Edit Profile</span>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TABS ================= -->
+    <div class="profile-tabs">
+        <button class="tab active" onclick="showTab('posts')">Posts</button>
+        <button class="tab" onclick="showTab('resources')">Academic Resources</button>
+    </div>
+
+    <!-- ================= POSTS ================= -->
+    <div id="posts" class="tab-content active">
+        @if (Model.Posts.Any())
+
+        {
+            @foreach (var post in Model.Posts)
+            {
+                <div class="post-card-pro">
+
+                    <!-- Pending Badge -->
+                    @if(post.IsApproved == false)
+                    {
+                        <span class="status-badge pending">⏳ Pending Approval</span>
+                    }
+                    else{
+                        <span class="status-badge pending" style="background: #2E8B57"> Approved</span>
+                    }
+
+
+                    <div class="post-image">
+                        <img src="~/@post.ImagePath">
+                    </div>
+                    <div class="post-details">
+                        <h3>🎉 @post.Title</h3>
+                        <p class="post-date">@post.Date</p>
+
+                        <div class="post-actions">
+                            <a asp-controller="Home" asp-action="AddOrEdit" asp-route-id="@post.Id" class="post-btn edit">✏ Edit</a>
+                            
+                        </div>
+                    </div>
+                </div>
+            }
+        } 
+        else
+        {
+            <p>No posts available.</p>
+        }
+    </div>
+
+
+
+
+    <!-- ================= ACADEMIC RESOURCES ================= -->
+    <div id="resources" class="tab-content">
+        @if (Model.AcademicResources.Any())
+        {
+
+            @foreach (var post in Model.AcademicResources)
+            {
+                <div class="resource-card-pro">
+                    @if(post.IsApproved == false)
+                    {
+                        <!-- Pending Badge -->
+                        <span class="status-badge pending">⏳ Pending Approval</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge pending" style="background: #2E8B57"> Approved</span>
+                    }
+
+                    <div class="resource-header">
+                        <span class="resource-icon">📗</span>
+                        <h3>@post.Title</h3>
+                    </div>
+
+                    <p class="uploaded-by">Uploaded by @post.Author</p>
+
+                    <div class="post-actions">
+                        <a asp-controller="Home" asp-action="AddOrEditResorce" asp-route-id="@post.Id" class="post-btn edit">✏ Edit</a>    
+                        
+                    </div>
+                </div>
+            }
+        }else{
+            <p>No posts available.</p>
+        }
+    </div>
+
+    </section>
+    

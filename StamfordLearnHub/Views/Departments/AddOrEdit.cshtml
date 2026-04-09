@@ -1,0 +1,83 @@
+﻿@model StamfordLearnHub.Models.Department
+@{
+    ViewData["Title"] = "AddOrEdit";
+    Layout = null;
+}
+
+<div class="container-fluid">
+    <form asp-action="AddOrEdit"
+          asp-route-id="@Model.Id"
+          enctype="multipart/form-data"
+          onsubmit="return jQueryAjaxPost(this);"
+          autocomplete="off">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row">
+
+            <!-- Department Name -->
+            <div class="col-md-10 offset-md-1 col-lg-10 offset-lg-1">
+                <div class="form-group">
+                    <label>Department Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="col-md-10 offset-md-1 col-lg-10 offset-lg-1">
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Write department overview..."></textarea>
+                </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="col-md-10 offset-md-1 col-lg-10 offset-lg-1">
+                <div class="form-group">
+                    <label>Department Image</label>
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control" />
+
+                    @if (!string.IsNullOrEmpty(Model.DepartmentImagePath))
+                    {
+                        <div class="mt-2">
+                            <img src="~/@Model.DepartmentImagePath"
+                                 style="width:120px;height:120px;
+                                        object-fit:cover;
+                                        border-radius:10px;
+                                        box-shadow:0 4px 10px rgba(0,0,0,.15);" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-10 offset-md-1 col-lg-10 offset-lg-1">
+                <div class="form-group">
+                    <label>Status</label>
+                    <select asp-for="DepartmentStatus" class="form-control">
+                        <option value="Enable">Enable</option>
+                        <option value="Disable">Disable</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="col-md-10 offset-md-1 col-lg-10 offset-lg-1 text-center mt-3">
+                <button type="submit" class="savebtn">
+                    💾 Save Department
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

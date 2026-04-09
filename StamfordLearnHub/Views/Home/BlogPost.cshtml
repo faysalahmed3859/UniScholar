@@ -1,0 +1,95 @@
+﻿@using StamfordLearnHub.Models;
+@model cloudscribe.Pagination.Models.PagedResult<MakePost>
+<!-- Blog Hero Section -->
+<section class="page-header" style="background:url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>📝 Student Blog</h2>
+        <p>Discover stories, ideas, opinions, and experiences shared by students.</p>
+    </div>
+</section>
+
+<!-- Blog Section -->
+<section class="events-section">
+    <h2>Latest Blog Posts</h2>
+
+    <div class="events-grid">
+        @foreach (var item in Model.Data)
+        {
+            <a asp-action="BlogDetails" asp-controller="Home" asp-route-id="@item.Id" class="event-card">
+                <h3>@item.Title</h3>
+                <p>✍️ Author: <strong>@item.Title</strong></p>
+                <p>📅 Published: @item.Date.ToString("MMMM dd, yyyy")</p>
+
+                <p class="blog-excerpt">
+                    @item.Description.Substring(0, Math.Min(item.Description.Length, 120))...
+                </p>
+            </a>
+        }
+    </div>
+</section>
+
+<style>
+    .page-header {
+        position: relative;
+        padding: 80px 0;
+        text-align: center;
+        color: #fff;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+    }
+
+    .page-header h2 {
+        font-size: 48px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .events-section {
+        padding: 60px 0;
+        text-align: center;
+    }
+
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .event-card {
+        text-decoration: none;
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: 0.3s ease;
+        text-align: left;
+        color: #333;
+    }
+
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .event-card h3 {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .blog-excerpt {
+        margin-top: 8px;
+        line-height: 1.6;
+        color: #555;
+    }
+
+    .pagination-container {
+        margin-top: 40px;
+    }
+</style>

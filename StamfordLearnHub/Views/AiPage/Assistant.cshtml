@@ -1,0 +1,318 @@
+﻿@{
+    ViewData["Title"] = "AI Study Assistant";
+}
+
+
+<section class="resources-hero" style="background: url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>🤖 AI Study Assistant</h2>
+        <p>Ask questions or summarize documents to get quick study help.</p>
+    </div>
+</section>
+
+
+<!-- The main chat container -->
+<section class="chat-container">
+
+    <!-- Chat history starts empty, JS adds the initial prompt -->
+    <div id="chat-history">
+        <!-- Content will be populated by JavaScript -->
+    </div>
+
+    <!-- The professional input area -->
+    <div class="chat-input-area">
+
+        <!-- Attachment Status Bar -->
+        <div id="attachmentStatusBar">
+            <!-- Content populated by JavaScript -->
+        </div>
+
+        <div class="chat-input-bar">
+            <!-- Paperclip button to trigger file input -->
+            <button class="chat-btn" id="uploadButton" onclick="document.getElementById('fileInput').click();" title="Choose File (PDF/TXT)">
+                <i class="fa-solid fa-paperclip"></i>
+            </button>
+
+            <!-- Hidden file input -->
+            <input type="file" id="fileInput" accept=".txt,.pdf" onchange="handleFileSelection()" style="display: none;">
+
+            <!-- Textarea for typing questions/prompts -->
+            <textarea id="questionInput" class="form-control" rows="1" placeholder="Enter your prompt here..." autofocus></textarea>
+
+            <!-- Send button (disabled by default) -->
+            <button class="chat-btn" id="submitButton" onclick="askQuestion()" title="Send Message" disabled>
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+</section>
+
+@section Scripts {
+    <!-- Load Marked.js to render Markdown from AI -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Load DOMPurify to sanitize the HTML (security) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+    <script>
+        // Get all the key elements from the page
+        const chatHistory = document.getElementById('chat-history');
+        const questionInput = document.getElementById('questionInput');
+        const submitButton = document.getElementById('submitButton');
+        const fileInput = document.getElementById('fileInput');
+        const attachmentStatusBar = document.getElementById('attachmentStatusBar');
+
+        // State variable to hold the currently attached file object
+        let attachedFile = null;
+
+        // Configure Marked.js for better code block rendering
+        marked.setOptions({
+            renderer: new marked.Renderer(),
+            gfm: true,
+            breaks: true,
+        });
+
+        // --- Initial Load ---
+        window.onload = function() {
+            addInitialPrompt();
+            // Set focus to the input box automatically
+            questionInput.focus();
+        };
+
+        /**
+         * Adds a simple, non-intrusive prompt to the empty chat history.
+         */
+        function addInitialPrompt() {
+            const simplePrompt = "You can ask a question, or attach a PDF/TXT file to query the document content.";
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', 'ai-message', 'initial-prompt');
+
+            const iconDiv = document.createElement('div');
+            iconDiv.classList.add('chat-icon');
+            iconDiv.innerHTML = '<i class="fa-solid fa-microchip"></i>';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.classList.add('chat-content');
+            contentDiv.textContent = simplePrompt;
+
+            messageDiv.appendChild(iconDiv);
+            messageDiv.appendChild(contentDiv);
+            chatHistory.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+
+        // --- Event Listeners and Input Management ---
+
+        // 1. Send message on "Enter" key, but allow "Shift+Enter" for new lines
+        questionInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                askQuestion();
+            }
+        });
+
+        // 2. Auto-resize the textarea and activate/deactivate send button (UX Improvement)
+        questionInput.addEventListener('input', function() {
+            // Auto-resize
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+
+            // Activate/deactivate button
+            const hasText = this.value.trim().length > 0;
+            const canSend = hasText || attachedFile;
+
+            if (canSend) {
+                submitButton.classList.add('active');
+                submitButton.disabled = false;
+            } else {
+                submitButton.classList.remove('active');
+                submitButton.disabled = true;
+            }
+        });
+
+        // --- Attachment Logic ---
+
+        /**
+         * Handles file selection, updates the state, and shows the attachment UI.
+         */
+        function handleFileSelection() {
+            if (fileInput.files.length === 0) return;
+
+            attachedFile = fileInput.files[0];
+            const fileName = attachedFile.name;
+
+            // Update the attachment status UI
+            attachmentStatusBar.innerHTML = `
+                <div class="attachment-pill">
+                    <i class="fa-solid fa-file-alt"></i>
+                    <span>${fileName}</span>
+                    <button class="remove-attachment-btn" onclick="removeAttachment()" title="Remove Attachment">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+            `;
+            attachmentStatusBar.style.display = 'block';
+
+            // Ensure the submit button is active since we have content (the file) to send
+            submitButton.classList.add('active');
+            submitButton.disabled = false;
+        }
+
+        /**
+         * Removes the attached file from the state and updates the UI.
+         */
+        function removeAttachment() {
+            attachedFile = null;
+            fileInput.value = null;
+            attachmentStatusBar.style.display = 'none';
+            attachmentStatusBar.innerHTML = '';
+
+            // If input is empty, disable the send button
+            if (!questionInput.value.trim()) {
+                submitButton.classList.remove('active');
+                submitButton.disabled = true;
+            }
+        }
+
+
+        // --- Core Functions ---
+
+        /**
+         * Handles sending either a text-only question OR a file + prompt query.
+         */
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+
+            // Ensure there is either a question OR an attached file
+            if (!question && !attachedFile) return;
+
+            // 1. Remove initial prompt if it exists
+            const initialPromptDiv = chatHistory.querySelector('.initial-prompt');
+            if (initialPromptDiv) {
+                initialPromptDiv.remove();
+            }
+
+            // 2. Determine the user message to display
+            let userMessage = attachedFile ?
+                `**File Attached: ${attachedFile.name}**\n\nQuery: ${question || 'Analyze document.'}` :
+                question;
+
+            addMessageToHistory('user', userMessage);
+
+            // 3. Clear input, reset height, and disable button
+            questionInput.value = '';
+            questionInput.style.height = 'auto';
+            submitButton.classList.remove('active');
+            submitButton.disabled = true;
+
+            // 4. Show a loading indicator
+            const loadingText = attachedFile ? "Analyzing document and generating response..." : "Thinking...";
+            addLoadingIndicator(loadingText);
+
+            // 5. Send to the appropriate API endpoint
+            if (attachedFile) {
+                // --- File + Prompt Query ---
+                const formData = new FormData();
+                formData.append("file", attachedFile);
+                // Pass the user's custom query or a general analysis prompt if the input was empty
+                formData.append("prompt", question || "Analyze the document and provide key insights.");
+
+                try {
+                    const response = await fetch('/api/ai/summarize', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    removeLoadingIndicator();
+                    addMessageToHistory('ai', data.summary || data.error || "No response returned from file query.");
+                } catch (err) {
+                    removeLoadingIndicator();
+                    addMessageToHistory('ai', "⚠️ Error processing file query: " + err.message);
+                }
+
+                // Clear the attachment after sending
+                removeAttachment();
+
+            } else {
+                // --- Text-Only Query ---
+                try {
+                    const response = await fetch('/api/ai/question', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question })
+                    });
+
+                    const data = await response.json();
+                    removeLoadingIndicator();
+                    addMessageToHistory('ai', data.answer || data.error || "No response received.");
+                } catch (err) {
+                    removeLoadingIndicator();
+                    addMessageToHistory('ai', "⚠️ Error connecting to AI: " + err.message);
+                }
+            }
+        }
+
+
+        // --- Helper Functions ---
+
+        function addMessageToHistory(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', `${role}-message`);
+
+            const iconDiv = document.createElement('div');
+            iconDiv.classList.add('chat-icon');
+            iconDiv.innerHTML = (role === 'user') ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-microchip"></i>';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.classList.add('chat-content');
+
+            // Only parse markdown for AI messages, keep user messages as clean text
+            if (role === 'ai') {
+                const renderedHtml = marked.parse(content);
+                contentDiv.innerHTML = DOMPurify.sanitize(renderedHtml);
+            } else {
+                // Use marked for user messages to preserve the bold formatting for file attachment text
+                 const renderedHtml = marked.parse(content);
+                 contentDiv.innerHTML = DOMPurify.sanitize(renderedHtml);
+            }
+
+            messageDiv.appendChild(iconDiv);
+            messageDiv.appendChild(contentDiv);
+            chatHistory.appendChild(messageDiv);
+
+            scrollToBottom();
+        }
+
+        function addLoadingIndicator(text = "Thinking...") {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.classList.add('chat-message', 'ai-message');
+
+            loadingDiv.innerHTML = `
+                <div class="chat-icon"><i class="fa-solid fa-microchip"></i></div>
+                <div class="chat-content" style="display:flex; align-items:center; gap: 10px; background: var(--ai-background); border: 1px solid #f0f0f0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); border-radius: 6px 18px 18px 18px;">
+                    <div class="spinner"></div>
+                    <span style="font-style: italic; color: #70757a;">${text}</span>
+                </div>
+            `;
+
+            chatHistory.appendChild(loadingDiv);
+            scrollToBottom();
+        }
+
+        function removeLoadingIndicator() {
+            const loadingDiv = document.getElementById('loading-indicator');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+
+        function scrollToBottom() {
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+    </script>
+}

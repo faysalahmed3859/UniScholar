@@ -1,0 +1,562 @@
+﻿/* ================= DEPARTMENT SECTION ================= */
+.department-section {
+    padding: 70px 0;
+    background: #f9fafb;
+}
+
+/* GRID – 4 PER ROW (DESKTOP) */
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+}
+
+/* CARD */
+.department-card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    transition: all 0.35s ease;
+}
+
+    .department-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+    }
+
+/* IMAGE – SHORTER */
+.dept-img {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+}
+
+    .dept-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+
+.department-card:hover .dept-img img {
+    transform: scale(1.1);
+}
+
+/* ICON BADGE */
+.badge-icon {
+    position: absolute;
+    bottom: -22px;
+    left: 18px;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+    animation: float 3s ease-in-out infinite;
+    z-index: 10;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* CONTENT */
+.dept-content {
+    padding: 34px 22px 24px;
+}
+
+    .dept-content h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+
+    .dept-content p {
+        font-size: 14px;
+        color: #6b7280;
+        margin: 0 0 14px;
+        line-height: 1.5;
+    }
+
+.dept-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #374151;
+    margin-bottom: 14px;
+}
+
+.dept-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #4f46e5;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+    .dept-btn:hover {
+        color: #3730a3;
+        gap: 10px;
+    }
+
+/* ================= RESPONSIVE DESIGN ================= */
+
+/* Large Desktop (1440px+) */
+@media (min-width: 1440px) {
+    .department-section {
+        padding: 80px 0;
+    }
+
+    .department-grid {
+        gap: 32px;
+    }
+
+    .dept-img {
+        height: 160px;
+    }
+
+    .dept-content h3 {
+        font-size: 19px;
+    }
+
+    .dept-content p {
+        font-size: 15px;
+    }
+}
+
+/* Desktop (1200px - 1440px) */
+@media (max-width: 1200px) {
+    .department-grid {
+        gap: 24px;
+    }
+
+    .dept-content {
+        padding: 32px 20px 22px;
+    }
+
+        .dept-content h3 {
+            font-size: 17px;
+        }
+}
+
+/* Large Tablets (1024px - 1200px) - 3 columns */
+@media (max-width: 1024px) {
+    .department-section {
+        padding: 60px 0;
+    }
+
+    .department-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+
+    .dept-img {
+        height: 140px;
+    }
+
+    .badge-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        bottom: -20px;
+        left: 16px;
+    }
+
+    .dept-content {
+        padding: 30px 18px 20px;
+    }
+
+        .dept-content h3 {
+            font-size: 17px;
+        }
+
+        .dept-content p {
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+    .dept-btn {
+        font-size: 13px;
+    }
+}
+
+/* Tablets (768px - 1024px) - 2 columns */
+@media (max-width: 768px) {
+    .department-section {
+        padding: 50px 0;
+    }
+
+    .department-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .dept-img {
+        height: 130px;
+    }
+
+    .badge-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+        bottom: -19px;
+        left: 14px;
+    }
+
+    .dept-content {
+        padding: 28px 16px 18px;
+    }
+
+        .dept-content h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .dept-content p {
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+    .dept-meta {
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .dept-btn {
+        font-size: 13px;
+    }
+
+    .department-card:hover {
+        transform: translateY(-6px);
+    }
+}
+
+/* Small Tablets / Large Phones (600px - 768px) */
+@media (max-width: 600px) {
+    .department-section {
+        padding: 40px 0;
+    }
+
+    .department-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .dept-img {
+        height: 120px;
+    }
+
+    .badge-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+        bottom: -18px;
+        left: 12px;
+    }
+
+    .dept-content {
+        padding: 26px 14px 16px;
+    }
+
+        .dept-content h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .dept-content p {
+            font-size: 12px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+    .dept-meta {
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .dept-btn {
+        font-size: 12px;
+    }
+}
+
+/* Mobile Phones (480px - 600px) - 1 column option */
+@media (max-width: 480px) {
+    .department-section {
+        padding: 35px 0;
+    }
+
+    .department-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .dept-img {
+        height: 160px;
+    }
+
+    .badge-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+        bottom: -21px;
+        left: 16px;
+    }
+
+    .dept-content {
+        padding: 32px 20px 20px;
+    }
+
+        .dept-content h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .dept-content p {
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+    .dept-meta {
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .dept-btn {
+        font-size: 14px;
+    }
+
+    .department-card {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+    }
+
+        .department-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+        }
+}
+
+/* Extra Small Phones (below 360px) */
+@media (max-width: 360px) {
+    .department-section {
+        padding: 30px 0;
+    }
+
+    .department-grid {
+        gap: 16px;
+    }
+
+    .dept-img {
+        height: 140px;
+    }
+
+    .badge-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+        bottom: -19px;
+        left: 14px;
+    }
+
+    .dept-content {
+        padding: 28px 16px 18px;
+    }
+
+        .dept-content h3 {
+            font-size: 16px;
+        }
+
+        .dept-content p {
+            font-size: 13px;
+        }
+
+    .dept-meta {
+        font-size: 12px;
+    }
+
+    .dept-btn {
+        font-size: 13px;
+    }
+}
+
+/* Landscape Orientation on Mobile */
+@media (max-height: 600px) and (orientation: landscape) {
+    .department-section {
+        padding: 30px 0;
+    }
+
+    .department-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .dept-img {
+        height: 110px;
+    }
+
+    .badge-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+        bottom: -17px;
+    }
+
+    .dept-content {
+        padding: 24px 14px 14px;
+    }
+
+        .dept-content h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .dept-content p {
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+    .dept-meta {
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .dept-btn {
+        font-size: 12px;
+    }
+}
+
+/* High DPI Displays - Ensure sharp rendering */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .badge-icon {
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.5);
+    }
+
+    .department-card {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.09);
+    }
+}
+/*====== faculty-profile ====*/
+.faculty-profile {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 20px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #0f172a;
+}
+
+/* HEADER */
+.profile-header {
+    display: flex;
+    gap: 40px;
+    padding-bottom: 35px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.profile-image {
+    width: 220px;
+    height: 260px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.1);
+}
+
+    .profile-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+/* BASIC INFO */
+.profile-basic h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.profile-basic h3 {
+    font-size: 18px;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.profile-basic .department {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 14px;
+}
+
+/* CONTACT */
+.contact-info span {
+    display: block;
+    font-size: 14px;
+    color: #334155;
+    margin-bottom: 4px;
+}
+
+.contact-info a {
+    color: #1e40af;
+    text-decoration: none;
+}
+
+/* BODY */
+.profile-body {
+    padding-top: 40px;
+}
+
+/* SECTIONS */
+.profile-section {
+    margin-bottom: 35px;
+}
+
+    .profile-section h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #020617;
+        border-left: 4px solid #1e40af;
+        padding-left: 12px;
+        margin-bottom: 10px;
+    }
+
+    .profile-section p {
+        font-size: 15px;
+        line-height: 1.7;
+        color: #334155;
+    }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-image {
+        width: 200px;
+        height: 240px;
+    }
+
+    .contact-info span {
+        justify-content: center;
+    }
+}

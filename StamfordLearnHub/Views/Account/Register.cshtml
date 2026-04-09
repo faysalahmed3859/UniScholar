@@ -1,0 +1,68 @@
+﻿@model StamfordLearnHub.ViewModels.RegistrerViewModel
+
+<!-- Sign Up Section -->
+<section class="signup-hero" style="background: url('@Url.Content("~/img/sign up-07.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+
+    <!-- Left Section -->
+    <div class="left">
+        <h2>Join University Helper</h2>
+        <p>Create your account to access resources, track events, participate in forums, and get AI-powered study assistance.</p>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right">
+        <h2>Sign Up</h2>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="custom-alert info">
+                <h4 class="fw-bold">@ViewBag.ErrorTitle</h4>
+                @Html.Raw(ViewBag.ErrorMessage)
+            </div>
+        }
+
+        <!-- Show validation summary -->
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <form method="post">
+
+            <!-- Full Name -->
+            <input asp-for="FirstName" type="text" placeholder="Full Name" required>
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+
+            <!-- Email -->
+            <input asp-for="Email" type="email" placeholder="Email" required>
+            <span asp-validation-for="Email" class="text-danger"></span>
+
+            <!-- Phone Number -->
+            <input asp-for="phoneNumber" type="text" placeholder="Phone Number" required>
+            <span asp-validation-for="phoneNumber" class="text-danger"></span>
+
+            <!-- Department -->
+            <input asp-for="Department" type="text" placeholder="Department" required>
+            <span asp-validation-for="Department" class="text-danger"></span>
+
+            <!-- Password -->
+            <div class="password-container">
+                <input asp-for="Password" type="password" placeholder="Password" id="password" required>
+                <i class="fas fa-eye toggle-password" data-target="password"></i>
+            </div>
+            <span asp-validation-for="Password" class="text-danger"></span>
+
+            <!-- Confirm Password -->
+            <div class="password-container">
+                <input asp-for="ComfirmPassword" type="password" placeholder="Confirm Password" id="confirmPassword" required>
+                <i class="fas fa-eye toggle-password" data-target="confirmPassword"></i>
+            </div>
+            <span asp-validation-for="ComfirmPassword" class="text-danger"></span>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>
+            Already have an account?
+            <a asp-controller="Account" asp-action="Login">Login</a>
+        </p>
+    </div>
+</section>

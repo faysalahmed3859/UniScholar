@@ -1,0 +1,187 @@
+﻿@using StamfordLearnHub.Models;
+@model cloudscribe.Pagination.Models.PagedResult<AcademicResource>
+
+@{
+    ViewData["Title"] = "Home Page";
+    ViewData["Controller"] = "Home";
+    ViewData["Action"] = "AllAcademiceResource";
+}
+<body>
+
+    <!-- Hero Section -->
+    <section class="resources-hero" style="background: url('@Url.Content("~/img/resourse.jpg")') center/cover no-repeat;">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <h2>Resource Library</h2>
+            <p>Find and explore university notes, past papers, and thesis papers.</p>
+        </div>
+    </section>
+    <!-- Filter Section -->
+    <section class="filter-section">
+        <div class="container">
+
+            <div class="filter-card">
+
+                <h3 class="filter-title">🔍 Search by Department</h3>
+                <p class="filter-subtitle">Find academic resources department-wise</p>
+
+                <form asp-action="AllAcademiceResource" method="post">
+
+                    <div class="filter-grid">
+
+                        <!-- Department -->
+                        <div class="form-group">
+                            <label for="departmentDropdown">Department</label>
+                            <select id="departmentDropdown" name="departmentId" class="form-control filter-input">
+                                <option value="">Select Department</option>
+                                @foreach (var department in ViewBag.Departments)
+                                {
+                                    <option value="@department.Id">@department.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="form-group">
+                            <label for="subjectDropdown">Subject</label>
+                            <select id="subjectDropdown" name="subjectId" class="form-control filter-input">
+                                <option value="">Select Subject</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="filter-btn-box">
+                        <button type="submit" class="filter-btn">Search</button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="search-section container">
+        <h3>Search Resources</h3>
+        <input type="text" id="searchBar" placeholder="Search by title, category, or author...">
+    </section>
+
+
+    <!-- Latest Academic Resources -->
+    <section class="latest-resources">
+        @if (Model.Data.Any())
+        {
+            <div class="container">
+                <h2>📚 All Academic Resources</h2>
+                <p>Explore the most recent notes, past papers, and study materials shared by students.</p>
+
+                <div class="resources-grid">
+                    <!-- Example Resource Cards -->
+                    @foreach (var item in Model.Data)
+                    {
+
+                        <div class="resource-card" 
+                             data-title="@item.Title"
+                             data-category="@item.Category"
+                             data-pdf="@Url.Content("~/" + item.PdfPath)">
+                            <h4>@item.Title</h4>
+                            <p>📘 Notes – Uploaded by <strong>@item.Author</strong></p>
+                            <a style="text-decoration:none;" asp-action="Details" asp-controller="Home" asp-route-id="@item.Id" class="btn-small">Details</a>
+                        </div>
+
+                    }
+                    
+
+                    
+                </div>
+
+                <div class="pagination-container">
+                    <partial name="_PaginationPartial" view-data="ViewData" model="Model" />
+                </div>
+            </div>
+            
+        }
+        else
+        {
+            <div class="resources-grid">
+                <p class="text-center">No Resource available.</p>
+            </div>
+
+        }
+        
+    </section>
+    <!-- SINGLE MODAL -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <h3 id="modal-title"></h3>
+            <iframe id="modal-pdf" src="" style="width:100%; height:500px;"></iframe>
+        </div>
+    </div>
+    <script>
+        window.addEventListener("load", function () {
+
+            const searchBar = document.getElementById("searchBar");
+
+            function getCards() {
+                return document.querySelectorAll(".resource-card");
+            }
+
+            searchBar.addEventListener("input", () => {
+                const query = searchBar.value.toLowerCase();
+                const cards = getCards(); // reload cards each time
+
+                cards.forEach(card => {
+                    const title = card.dataset.title.toLowerCase();
+
+                    if (title.includes(query)) {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+            });
+
+        });
+    </script>
+
+    <!-- Courses section starts from here -->
+    <script>
+
+                // Modal logic
+        const cards = document.querySelectorAll(".resource-card");
+        const modal = document.getElementById("modal");
+        const modalTitle = document.getElementById("modal-title");
+        const modalPdf = document.getElementById("modal-pdf");
+        const closeModal = document.getElementById("close-modal");
+
+        // OPEN MODAL WHEN CLICKING THE WHOLE CARD
+        cards.forEach(card => {
+
+            card.addEventListener("click", (e) => {
+
+                // Prevent modal from opening when clicking the Details link
+                if (e.target.tagName.toLowerCase() === "a") return;
+
+                modal.style.display = "flex";
+                modalTitle.textContent = card.dataset.title;
+                modalPdf.src = card.dataset.pdf;
+            });
+        });
+
+        // CLOSE MODAL
+        closeModal.addEventListener("click", () => {
+            modal.style.display = "none";
+            modalPdf.src = ""; // stop loading
+        });
+
+        window.addEventListener("click", e => {
+            if (e.target === modal) {
+                modal.style.display = "none";
+                modalPdf.src = "";
+            }
+        });  
+    </script>
+   
+</body>

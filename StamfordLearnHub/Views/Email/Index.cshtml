@@ -1,0 +1,81 @@
+﻿@model StamfordLearnHub.Models.SendMail
+
+<section class="resources-hero" style="background: url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h1>Contact & Support</h1>
+        <p>Questions about resources, partnerships or technical issues? Drop us a message — we’re here to help.</p>
+    </div>
+</section>
+
+<section class="contact-container container">
+
+    <div class="contact-left">
+        <h2>Contact Information</h2>
+        <p class="subtitle">Connect with our support team anytime.</p>
+
+        <div class="info-box">
+            <i class="fas fa-envelope"></i>
+            <div>
+                <h4>Email</h4>
+                <p> www.stamforduniversity.edu.bd <br> registrar@stamforduniversity.edu.bd</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <i class="fas fa-phone"></i>
+            <div>
+                <h4>Phone</h4>
+                <p>+880 1700 123 456</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <i class="fas fa-location-dot"></i>
+            <div>
+                <h4>Location</h4>
+                <p>Dhaka, Bangladesh</p>
+            </div>
+        </div>
+
+        <div class="social-links">
+            <a><i class="fab fa-facebook"></i></a>
+            <a><i class="fab fa-twitter"></i></a>
+            <a><i class="fab fa-instagram"></i></a>
+            <a><i class="fab fa-linkedin"></i></a>
+        </div>
+
+    </div>
+
+    <!-- -------------- Contact Form -------------- -->
+    @using (Html.BeginForm("Index", "Email", FormMethod.Post))
+
+    {
+        <form class="contact-form">
+            <div class="alert alert-success" role="alert">
+                @ViewBag.Message
+            </div>
+            <h2>Send Message</h2>
+
+            <div class="form-grid">
+                <input type="text" placeholder="Full Name" required>
+                <input asp-for="@Model.To" required type="email" placeholder="Email Address" required>
+            </div>
+
+            <input asp-for="@Model.Subject" required type="text" placeholder="Subject" required>
+
+            <textarea style="margin-top:20px" asp-for="@Model.Body" required placeholder="Write your message..." required></textarea>
+
+            <button class="send-btn" type="submit">
+                <i class="fas fa-paper-plane"></i> Send Message
+            </button>
+        </form>
+    }
+
+
+</section>
+
+<section id="map">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3652.080601325421!2d90.4062474144557!3d23.7445049949196!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b88bfd0133c5%3A0xfde0a96bf5fecf99!2sStamford%20University%20Bangladesh!5e0!3m2!1sen!2sbd!4v1602658342574!5m2!1sen!2sbd" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</section>
+

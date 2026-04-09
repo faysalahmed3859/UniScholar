@@ -1,0 +1,76 @@
+﻿@using StamfordLearnHub.Models
+@model StamfordLearnHub.Models.MakePost
+@{
+    ViewData["Title"] = "Resource Details";
+    int i;
+    int j;
+}
+
+
+
+<!-- ========== EVENT BANNER ========== -->
+<section class="event-hero" style="background-image: url('@Url.Content("~/img/stamford_3.jpg")')">
+    <div class="overlay"></div>
+    <div class="hero-content container">
+        <h1>@Model.Title</h1>
+        <p>Hands-on training session covering  analysis & visualization.</p>
+
+        <div class="event-meta">
+            <span><i class="fa-solid fa-calendar"></i> @Model.Date.ToString("dd MMM yyyy")</span>
+            <span><i class="fa-solid fa-location-dot"></i> @Model.Link</span>
+            <span><i class="fa-solid fa-clock"></i> 10:00 AM – 3:00 PM</span>
+        </div>
+    </div>
+</section>
+<!-- ✨ EVENT DETAILS -->
+<section class="event-container">
+
+    <!-- LEFT SIDE -->
+    <div class="details-card">
+        <h2>Event Overview</h2>
+        <p>
+            @Model.Description
+        </p>
+
+        <h3 class="details-subtitle">📍 Location</h3>
+        <p>@Model.Link</p>
+
+        <h3 class="details-subtitle">👨‍🏫 Organizer</h3>
+        <p>Stamford University Management Committee</p>
+
+        <h3 class="details-subtitle">🕒 Time</h3>
+        <p>10:00 AM – 3:00 PM</p>
+
+        <!-- BACK BUTTON -->
+        <a asp-controller="Home" asp-action="ListByCategory" asp-route-categoryName="Events" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Events
+        </a>
+    </div>
+
+    <!-- RIGHT SIDE GALLERY -->
+    <div class="gallery-card">
+        <h3>Event Gallery</h3>
+
+        <div class="gallery-grid">
+            @if (ViewBag.gallery != null)
+            {
+                @if (Model.ImagePath == null)
+                {
+
+                    <img src="~/uploadimages/No_Image_Avail.png" />
+
+                }
+                else
+                {
+                    foreach (var item in ViewBag.gallery)
+                    {
+                        <img src="~/@item.ImagePath" alt="" />
+                    }
+
+                }
+            }
+            
+        </div>
+    </div>
+
+</section>

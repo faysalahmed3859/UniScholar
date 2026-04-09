@@ -1,0 +1,31 @@
+﻿@model Notification
+<!-- Hero Banner -->
+<!-- 🌟 Hero Section (Professional) -->
+<section class="resources-hero"
+         style="background: url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat; position: relative;">
+    <div class="hero-overlay"
+         style="background: rgba(0, 0, 0, 0.55); position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+    </div>
+
+    <div class="container position-relative text-center text-white py-5" style="z-index: 5;">
+        <h1 class="display-5 fw-bold">Your Notifications</h1>
+        <p class="lead">Stay updated with the latest alerts, updates & activities.</p>
+    </div>
+
+</section>
+
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4">
+
+        <h2>@Model.Title</h2>
+        <p class="text-muted">
+            <i class="fas fa-clock"></i> @Model.DateCreated.ToLocalTime().ToString("f")
+        </p>
+
+        <p class="lead">@Model.Message</p>
+
+        <a class="btn btn-primary mt-3" href="@Url.Action("Index")">Back to Notifications</a>
+
+    </div>
+</div>

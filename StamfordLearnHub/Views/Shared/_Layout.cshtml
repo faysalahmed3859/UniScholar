@@ -1,0 +1,197 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> signInManager;
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education Website Template</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+    <!-- Flatpickr Date Picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+	<link href="~/css/faculty.css" rel="stylesheet" />
+	<link href="~/css/facultyprofile.css" rel="stylesheet" />
+    <link href="~/css/style.css" rel="stylesheet" />
+
+</head>
+<body>
+	<div style="position:relative">
+
+        <header >
+
+            <div class="navbar container">
+                <h3 class="logo" style="display:flex ; align-items: center ; gap:10px">
+                    <a asp-controller="Home" asp-action="Index">
+                        <img src="@Url.Content("~/img/logo.png")" class="site-logo" alt="Logo">
+                    </a>
+                    <span style="font-size:28px;font-weight:600;">UniScholar</span>
+                </h3>
+                <nav id="nav-menu">
+                    <ul>
+                       @*  <li><a asp-controller="Home" asp-action="Index" data-controller="Home" data-action="Index">Home</a></li> *@
+                        <li><a asp-controller="Faculty" asp-action="Departments" data-controller="Faculty" data-action="Departments">FacultyProfile</a></li>
+                        <li><a asp-controller="Home" asp-action="Journal" data-controller="Home" data-action="Journal">Journal</a></li>
+                        <li><a asp-controller="Home" asp-action="AllAcademiceResource" data-controller="Home" data-action="AllAcademiceResource">Resources</a></li>
+                        <li><a asp-controller="AiPage" asp-action="Assistant" data-controller="AiPage" data-action="Assistant">AIAssistant</a></li>
+                        <li><a asp-controller="Email" asp-action="Index" data-controller="Email" data-action="Index">Contact</a></li>
+
+                        <li class="dropdown">
+                            <a href="javascript:void(0)" class="dropdown-toggle">Academic</a>
+                            @await Component.InvokeAsync("CategoryMenu")
+                        </li>
+                        <li>
+                            @await Component.InvokeAsync("Notifications")
+                        </li>
+                        @if (signInManager.IsSignedIn(User))
+                        {
+                            <li>
+                                @{
+                                    var currentuser = await UserManager.GetUserAsync(User);
+                                }
+                                <a asp-controller="Home" asp-action="UserProfile" asp-route-id="@currentuser.Id">Profile</a>
+                            </li>
+                            <li>
+                                <form method="post" asp-action="Logout" asp-controller="Account" class="logout-form">
+                                    <button type="submit" class="logout-btn">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="login">SignIn</a></li>
+                        }
+
+                    </ul>
+                </nav>
+
+                <!-- Hamburger Icon -->
+                <div class="hamburger" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </header>
+
+
+
+        <!-- Navigation ends -->
+        <div>
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+          <!-- Footer section starts from here -->
+    <!-- Footer -->
+        <footer>
+        <div class="footer-container container">
+            <div class="footer-about">
+                <h3>🎓 University Helper</h3>
+                <p>Your one-stop platform for academic growth — access notes, events, forums, and AI-powered assistance designed to make university life smarter.</p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="resources.html">Resources</a></li>
+                    <li><a href="events.html">Events</a></li>
+                    <li><a href="forum.html">Forum</a></li>
+                    <li><a href="ai-assistant.html">AI Assistant</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h4>Contact Us</h4>
+                <p>Email: support@universityhelper.com</p>
+                <p>📍 Dhaka, Bangladesh</p>
+                <div class="social-icons">
+                    <a href="#"><img src="~/img/icons8-facebook-logo-50.png" alt="Facebook"></a>
+                    <a href="#"><img src="~/img/icons8-x-logo-50.png" alt="X"></a>
+                    <a href="#"><img src="~/img/icons8-instagram-logo-50-2.png" alt="Instagram"></a>
+                    <a href="#"><img src="~/img/icons8-linkedin-50.png" alt="LinkedIn"></a>
+                </div>
+            </div>        </div>
+
+        <div class="footer-bottom">
+            <p>© 2025 University Helper | Made with ❤️ by Faysal Ahmed</p>
+        </div>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    // Hamburger menu toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navUl = navMenu?.querySelector('ul');
+
+    menuToggle?.addEventListener('click', function(e) {
+        e.stopPropagation();
+        navUl?.classList.toggle('show');
+        this.classList.toggle('active');
+    });
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768) {
+            if (!e.target.closest('#nav-menu') && !e.target.closest('#menu-toggle')) {
+                navUl?.classList.remove('show');
+                menuToggle?.classList.remove('active');
+            }
+        }
+    });
+
+    // Mobile dropdown toggle (only on mobile)
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768 && e.target.closest('.dropdown-toggle')) {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropdown = e.target.closest('.dropdown');
+            
+            // Close other dropdowns
+            document.querySelectorAll('.dropdown.open').forEach(d => {
+                if (d !== dropdown) d.classList.remove('open');
+            });
+            
+            dropdown?.classList.toggle('open');
+        }
+    });
+
+    // Scroll effect
+    window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (window.scrollY > 50) {
+            header?.classList.add('scrolled');
+        } else {
+            header?.classList.remove('scrolled');
+        }
+    });
+
+    // Close menu on link click (mobile)
+    document.querySelectorAll('nav ul li a:not(.dropdown-toggle)').forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 768) {
+                navUl?.classList.remove('show');
+                menuToggle?.classList.remove('active');
+            }
+        });
+    });
+});
+</script>
+    <!-- At the bottom of body, before closing </body> -->
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

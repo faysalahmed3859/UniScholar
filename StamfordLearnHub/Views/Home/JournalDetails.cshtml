@@ -1,0 +1,206 @@
+﻿@model AcademicResource
+<
+<!-- Hero Banner -->
+<section class="page-header"
+         style="background: url('@Url.Content("~/img/resourse.jpg")') center/cover no-repeat;">
+
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>📘 Journal Details</h2>
+        <p>Dive into detailed study resources shared by your peers to enhance your academic journey.</p>
+    </div>
+</section>
+<!-- Resource Details Section (Two Column Layout) -->
+<section class="resource-detail-section">
+    <div class="container two-col-layout">
+
+        <!-- LEFT COLUMN → Resource + PDF -->
+        <div class="left-col">
+
+            <div class="resource-detail-card">
+                <div class="detail-header">
+                    <h2>@Model.Title</h2>
+                    <p class="details-meta">
+                        📅 @Model.Date.ToString("dd MMM yyyy")
+                        | 📚 @Model.Subject?.Name
+                        | 🏫 @Model.Department?.Name
+                    </p>
+                    <p class="uploaded-by">Uploaded by <strong>@Model.Author</strong></p>
+                    @* <a asp-controller="Home" asp-action="ViewUserPosts" asp-route-userId="@User.Identity.Name">View My Posts</a> *@
+                </div>
+
+                <div class="detail-description">
+                    <p>
+                        @Model.Description
+                    </p>
+                </div>
+
+                <!-- PDF Viewer Card -->
+                <div class="pdf-viewer-card">
+                    <div class="pdf-toolbar">
+                        <button id="downloadBtn">⬇ Download</button>
+                        <button id="zoomInBtn">🔍 Zoom In</button>
+                        <button id="zoomOutBtn">➖ Zoom Out</button>
+                        <button id="fullscreenBtn">⛶ Fullscreen</button>
+                    </div>
+
+                    <div class="pdf-loader" id="pdfLoader">
+                        <div class="spinner"></div>
+                        <p>Loading PDF...</p>
+                    </div>
+
+                    @* <canvas id="pdfCanvas" data-url="~/@Model.PdfPath"></canvas> *@
+                    @*  <canvas id="pdfCanvas" data-url="@Url.Content(Model.PdfPath)"></canvas> *@
+                    <iframe id="pdfFrame" src="~/@Model.PdfPath"></iframe>
+
+                </div>
+
+                <div class="resource-buttons">
+                    <a asp-controller="Home" asp-action="Journal" class="btn-secondary">← Back to Journal</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN → Image Gallery -->
+        <div class="right-col">
+            <div class="image-gallery-section">
+                <h3>📸 Related Images</h3>
+
+                <div class="image-gallery">
+                    @if (ViewBag.gallery != null)
+                    {
+                        @if (Model.ImagePath == null)
+                        {
+
+                            <img src="~/uploadimages/No_Image_Avail.png" />
+
+                        }
+                        else
+                        {
+
+                            foreach (var item in ViewBag.gallery)
+                            {
+                                <div class="gallery-item" onclick="openFullscreenGallery(this)">
+                                    <img src="~/@item.ImagePath" alt="Resource Image 1">
+                                </div>
+
+                            }
+
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Fullscreen Image Viewer -->
+<div id="fullscreenGallery" class="fullscreen-gallery">
+    <span class="close-btn" onclick="closeFullscreenGallery()">&times;</span>
+
+    <img id="fullscreenImage" class="fullscreen-image">
+
+    <div class="nav-btn prev" onclick="prevImage()">&#10094;</div>
+    <div class="nav-btn next" onclick="nextImage()">&#10095;</div>
+</div>
+
+<!-- Course body section starts -->
+<script>
+    const pdfFrame = document.getElementById('pdfFrame');
+    const loader = document.getElementById('pdfLoader');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let zoomLevel = 1;
+
+    // Hide loader once PDF loads
+    pdfFrame.addEventListener('load', () => {
+      loader.style.opacity = '0';
+      setTimeout(() => loader.style.display = 'none', 600);
+    });
+
+    // Download PDF
+    downloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.href = pdfFrame.src;
+      link.download = pdfFrame.src.split('/').pop();
+      link.click();
+    });
+
+    // Zoom In
+    zoomInBtn.addEventListener('click', () => {
+      zoomLevel += 0.1;
+      pdfFrame.style.transform = `scale(${zoomLevel})`;
+      pdfFrame.style.transformOrigin = 'top center';
+    });
+
+    // Zoom Out
+    zoomOutBtn.addEventListener('click', () => {
+      if (zoomLevel > 0.5) {
+        zoomLevel -= 0.1;
+        pdfFrame.style.transform = `scale(${zoomLevel})`;
+        pdfFrame.style.transformOrigin = 'top center';
+      }
+    });
+
+    // Fullscreen mode
+    fullscreenBtn.addEventListener('click', () => {
+      if (pdfFrame.requestFullscreen) {
+        pdfFrame.requestFullscreen();
+      } else if (pdfFrame.webkitRequestFullscreen) {
+        pdfFrame.webkitRequestFullscreen();
+      } else if (pdfFrame.msRequestFullscreen) {
+        pdfFrame.msRequestFullscreen();
+      }
+    });
+</script>
+<script>
+    let currentImageIndex = 0;
+    let galleryImages = [];
+
+    // Initialize gallery images
+    document.addEventListener("DOMContentLoaded", () => {
+      galleryImages = Array.from(document.querySelectorAll(".gallery-item img"));
+    });
+
+    // Open Fullscreen Gallery
+    function openFullscreenGallery(element) {
+      const img = element.querySelector("img");
+      const src = img.src;
+
+      currentImageIndex = galleryImages.findIndex(i => i.src === src);
+
+      document.getElementById("fullscreenImage").src = src;
+      document.getElementById("fullscreenGallery").style.display = "flex";
+    }
+
+    // Close Fullscreen
+    function closeFullscreenGallery() {
+      document.getElementById("fullscreenGallery").style.display = "none";
+    }
+
+    // Next Image
+    function nextImage() {
+      currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+      document.getElementById("fullscreenImage").src = galleryImages[currentImageIndex].src;
+    }
+
+    // Previous Image
+    function prevImage() {
+      currentImageIndex =
+        (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+      document.getElementById("fullscreenImage").src = galleryImages[currentImageIndex].src;
+    }
+
+    // Close when clicking outside image
+    document.getElementById("fullscreenGallery").addEventListener("click", (e) => {
+      if (e.target.id === "fullscreenGallery") {
+        closeFullscreenGallery();
+      }
+    });
+
+</script>

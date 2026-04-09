@@ -1,0 +1,286 @@
+﻿@model StamfordLearnHub.ViewModels.AcademicResourceVm
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create Academice" : "Edit Academice";
+}
+
+
+    <!-- Hero Section -->
+<section class="resources-hero" style="background: url('@Url.Content("~/img/resourse.jpg")') center/cover no-repeat;">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <h2>📘 Upload Academic Resource</h2>
+            <p>Submit professional academic materials with a clean and structured layout.</p>
+        </div>
+    </section>
+
+    <!-- FORM -->
+<section class="form-wrapper">
+    <form id="resourceForm" asp-action="AddOrEditResorce" method="post" enctype="multipart/form-data">
+
+        <!-- GLOBAL SUMMARY -->
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="custom-alert info">
+                <h4 class="fw-bold">@ViewBag.ErrorTitle</h4>
+                @Html.Raw(ViewBag.ErrorMessage)
+            </div>
+        }
+
+        <!-- SECTION 1 -->
+        <div class="section-header">
+            <h3>Basic Information</h3>
+            <p>Please fill out all required fields below.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <div class="form-group">
+                <input type="hidden" asp-for="Id" />
+                <label>Title</label>
+                <input asp-for="Title" type="text" placeholder="Enter resource title">
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input asp-for="Date" type="text" id="datePicker" placeholder="Select date">
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+
+           
+            <div class="form-group">
+                <label>Category</label>
+                <select asp-for="CategoryId" asp-items="@ViewBag.Category" class="form-control" id="categoryDropdown"> </select>
+
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label> Sub Category</label>
+                <select asp-for="SubCategoryId" asp-items="@ViewBag.SubCategory" class="form-control" id="subCategoryDropdown"> </select>
+                <span asp-validation-for="SubCategoryId" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section-header">
+            <h3>Department & Subject</h3>
+            <p>Select the appropriate academic department and course.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <div class="form-group">
+                <label>Department</label>
+                <select asp-for="DepartmentId"
+                        asp-items="@ViewBag.department"
+                        class="form-control"
+                        id="departmentDropdown">
+                </select>
+                <span class="text-danger" id="departmentError"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Subject</label>
+                <select asp-for="SubjectId"
+                        asp-items="@ViewBag.Brand"
+                        class="form-control"
+                        id="subjectDropdown">
+                </select>
+                <span class="text-danger" id="subjectError"></span>
+            </div>
+
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section-header">
+            <h3>Upload Resources</h3>
+            <p>Upload gallery images and PDF files.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <!-- IMAGE UPLOAD -->
+            <div class="form-group">
+                <label>Gallery Images</label>
+                <div class="upload-box modern-upload" id="imageUploadBox">
+                    <div class="upload-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h4>Upload Images</h4>
+                    <p>Click or drag & drop files here</p>
+
+                    <input asp-for="ImageCollections"
+                           type="file"
+                           id="imageInput"
+                           accept="image/*"
+                           multiple hidden>
+                </div>
+
+                <span asp-validation-for="ImageCollections" class="text-danger"></span>
+
+                <div id="imagePreview" class="preview-grid"></div>
+            </div>
+
+            <!-- PDF UPLOAD -->
+            <div class="form-group">
+                <label>PDF Documents</label>
+
+                <div class="upload-box modern-upload" id="pdfUploadBox">
+                    <div class="upload-icon pdf">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <h4>Upload PDF Files</h4>
+                    <p>Click or drag & drop files here</p>
+
+                    <input asp-for="PdfCollections"
+                           type="file"
+                           id="pdfInput"
+                           accept="application/pdf"
+                           multiple hidden>
+                </div>
+
+                <span asp-validation-for="PdfCollections" class="text-danger"></span>
+
+                <div id="pdfPreview" class="preview-grid"></div>
+            </div>
+
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section-header">
+            <h3>Description & Status</h3>
+            <p>Provide detailed content and visibility options.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <div class="form-group">
+                <label>Status</label>
+                <select asp-for="AcademicResourceStatus">
+                    <option>Enable</option>
+                    <option>Disable</option>
+                </select>
+                <span asp-validation-for="AcademicResourceStatus" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>Author</label>
+                <input asp-for="Author" type="text" placeholder="Author name">
+                <span asp-validation-for="Author" class="text-danger"></span>
+            </div>
+           
+        </div>
+        <div class="grid-1">
+            <div class="form-group">
+                <label>Description</label>
+                <textarea asp-for="Description" placeholder="Write detailed description..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+        </div>
+        <button type="submit" class="submit-btn">Submit Resource</button>
+
+    </form>
+</section>
+
+<script>
+    $(document).ready(function () {
+
+        // ============================
+        // LOAD SUBCATEGORY BY CATEGORY
+        // ============================
+
+        function loadSubCategories(categoryId, selectedId = null) {
+
+            if (!categoryId) {
+                $('#subCategoryDropdown')
+                    .empty()
+                    .append('<option value="">-- Select SubCategory --</option>');
+                return;
+            }
+
+            $.get('/Home/GetSubCategoriesByCategory',
+                { categoryId: categoryId },
+                function (data) {
+
+                    $('#subCategoryDropdown')
+                        .empty()
+                        .append('<option value="">-- Select SubCategory --</option>');
+
+                    $.each(data, function (i, item) {
+
+                        let selected = selectedId && selectedId == item.id
+                            ? 'selected'
+                            : '';
+
+                        $('#subCategoryDropdown').append(
+                            `<option value="${item.id}" ${selected}>${item.name}</option>`
+                        );
+                    });
+                });
+        }
+
+        $('#categoryDropdown').change(function () {
+            loadSubCategories($(this).val());
+        });
+
+        // ============================
+        // LOAD SUBJECT BY DEPARTMENT
+        // ============================
+
+        function loadSubjects(departmentId, selectedId = null) {
+
+            if (!departmentId) {
+                $('#subjectDropdown')
+                    .empty()
+                    .append('<option value="">-- Select Subject --</option>');
+                return;
+            }
+
+            $.get('/Home/GetSubjectsByDepartments',
+                { departmentId: departmentId },
+                function (data) {
+
+                    $('#subjectDropdown')
+                        .empty()
+                        .append('<option value="">-- Select Subject --</option>');
+
+                    $.each(data, function (i, item) {
+
+                        let selected = selectedId && selectedId == item.id
+                            ? 'selected'
+                            : '';
+
+                        $('#subjectDropdown').append(
+                            `<option value="${item.id}" ${selected}>${item.name}</option>`
+                        );
+                    });
+                });
+        }
+
+        $('#departmentDropdown').change(function () {
+            loadSubjects($(this).val());
+        });
+
+        // ============================
+        // AUTO LOAD ON EDIT
+        // ============================
+
+        var initialCategory = $('#categoryDropdown').val();
+        var selectedSub = '@Model?.SubCategoryId';
+
+        if (initialCategory && selectedSub) {
+            loadSubCategories(initialCategory, selectedSub);
+        }
+
+        var initialDepartment = $('#departmentDropdown').val();
+        var selectedSubject = '@Model?.SubjectId';
+
+        if (initialDepartment && selectedSubject) {
+            loadSubjects(initialDepartment, selectedSubject);
+        }
+
+    });
+</script>

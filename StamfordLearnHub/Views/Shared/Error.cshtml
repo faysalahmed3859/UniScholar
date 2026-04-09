@@ -1,0 +1,36 @@
+﻿
+@if (ViewBag.ErrorTitle == null)
+{
+    <!-- DEFAULT SYSTEM ERROR -->
+    <section class="uh-error-hero">
+        <div class="uh-error-overlay"></div>
+
+        <div class="uh-error-content container">
+            <img src="~/img/error-illustration.svg" class="error-illustration" />
+
+            <h2>Something Went Wrong</h2>
+            <p>
+                An error occurred while processing your request.
+                Our support team has been notified and is working on a fix.
+            </p>
+
+            <a href="/" class="uh-btn-primary">Return to Home</a>
+        </div>
+    </section>
+}
+else
+{
+    <!-- CUSTOM ERROR MESSAGE -->
+    <section class="uh-error-hero">
+        <div class="uh-error-overlay"></div>
+
+        <div class="uh-error-content container">
+            <img src="~/img/error-illustration.svg" class="error-illustration" />
+
+            <h2>@ViewBag.ErrorTitle</h2>
+            <p class="custom-msg">@ViewBag.ErrorMessage</p>
+
+            <a href="/" class="uh-btn-primary">Return to Home</a>
+        </div>
+    </section>
+}

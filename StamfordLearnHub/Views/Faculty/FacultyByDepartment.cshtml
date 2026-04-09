@@ -1,0 +1,54 @@
+﻿@model IEnumerable<StamfordLearnHub.Models.FacultyMember>
+
+@{
+    ViewData["Title"] = "Faculty Members";
+}
+<section class="resources-hero"
+         style="background: url('@Url.Content("~/img/stamford_1.jpeg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2>@ViewBag.DepartmentName Department</h2>
+        <p>Faculty Members</p>
+    </div>
+</section>
+<section class="faculty-section">
+
+ 
+
+    <!-- Grid -->
+    <div class="faculty-grid">
+        @foreach (var faculty in Model)
+        {
+            <article class="faculty-card">
+
+                <!-- Image -->
+                <div class="faculty-image">
+                    <img src="@(string.IsNullOrEmpty(faculty.ProfileImagePath)
+                                ? Url.Content("~/img/user.png")
+                                : Url.Content("~/" + faculty.ProfileImagePath))"
+                         alt="@faculty.FullName" />
+                </div>
+
+                <!-- Info -->
+                <div class="faculty-body">
+                    <h3>@faculty.FullName</h3>
+                    <span class="designation">@faculty.Designation</span>
+
+                    <a asp-controller="Faculty"
+                       asp-action="Profile"
+                       asp-route-id="@faculty.Id"
+                       class="profile-btn">
+                        View Profile
+                    </a>
+                </div>
+
+            </article>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="empty-msg">No faculty members available.</p>
+    }
+
+</section>

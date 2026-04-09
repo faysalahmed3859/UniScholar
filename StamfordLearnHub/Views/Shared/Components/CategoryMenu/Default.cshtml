@@ -1,0 +1,99 @@
+﻿@* @model IEnumerable<StamfordLearnHub.Models.Category>
+@{
+    ViewData["Title"] = "Default";
+}
+<ul class="dropdown-menu">
+
+@foreach (var category in Model)
+{
+    <li>
+
+        <a href="#" class="nav-link">
+            @category.Name
+        </a>
+
+        <!-- SubCategory dropdown -->
+        @if (category.SubCategories != null && category.SubCategories.Any())
+        {
+            <ul class="dropdown-menu">
+
+                @foreach (var sub in category.SubCategories)
+                {
+                    <li>
+                        <a asp-controller="Home"
+                           asp-action="GetAllResourceBySubCategory"
+                           asp-route-subCategoryId="@sub.Id">
+                            @sub.Name
+                        </a>
+                    </li>
+                }
+
+            </ul>
+        }
+
+    </li>
+}
+
+</ul>
+ *@
+
+
+@model IEnumerable<StamfordLearnHub.Models.Category>
+@{
+    ViewData["Title"] = "Default";
+}
+<ul class="dropdown-menu mega-menu">
+    @foreach (var category in Model)
+    {
+        <li class="mega-item">
+            <!-- Main Category -->
+            <a href="javascript:void(0)" class="mega-link">
+                @category.Name
+                @if (category.SubCategories != null && category.SubCategories.Any())
+                {
+                    <span class="arrowss"></span>
+                }
+            </a>
+
+            <!-- Sub Category (MUST be inside the li.mega-item) -->
+            @if (category.SubCategories != null && category.SubCategories.Any())
+            {
+                <ul class="sub-menu">
+                    @foreach (var sub in category.SubCategories)
+                    {
+                        <li>
+                            <a asp-controller="Home"
+                               asp-action="GetAllResourceBySubCategory"
+                               asp-route-categoryId="@category.Id"
+                               asp-route-subCategoryId="@sub.Id">
+                                @sub.Name
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+
+    <li class="divider"></li>
+    <li>
+        <a asp-controller="Home" asp-action="ListByApplication" asp-route-categoryName="Application">
+            Events
+        </a>
+    </li>
+    <li>
+        <a asp-controller="Home" asp-action="ListByCategory" asp-route-categoryName="Events">
+            Events
+        </a>
+    </li>
+    <li>
+        <a asp-controller="Home" asp-action="GetCategory" asp-route-categoryName="Notice">
+            Notice
+        </a>
+    </li>
+    <li>
+        <a asp-controller="Home" asp-action="BlogPost">
+            BlogPost
+        </a>
+    </li>
+</ul>

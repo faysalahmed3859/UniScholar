@@ -1,0 +1,81 @@
+﻿@model StamfordLearnHub.Models.FacultyMember
+
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<section class="faculty-profile">
+
+    <!-- Header -->
+    <div class="profile-header">
+        <div class="profile-image">
+            <img src="@(string.IsNullOrEmpty(Model.ProfileImagePath)
+                        ? Url.Content("~/img/default-user.png")
+                        : Url.Content("~/" + Model.ProfileImagePath))"
+                 alt="@Model.FullName" />
+        </div>
+
+        <div class="profile-basic">
+            <h1>@Model.FullName</h1>
+            <h3>@Model.Designation</h3>
+            <p class="department">@Model.Department?.Name Department</p>
+
+            <div class="contact-info">
+                @if (!string.IsNullOrEmpty(Model.Email))
+                {
+                    <span>Email: <a href="mailto:@Model.Email">@Model.Email</a></span>
+                }
+                @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                {
+                    <span>Phone: @Model.PhoneNumber</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div class="profile-body">
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <section class="profile-section">
+                <h2>Biography</h2>
+                <p>@Model.Description</p>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Education))
+        {
+            <section class="profile-section">
+                <h2>Education</h2>
+                <p>@Model.Education</p>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.WorkExperience))
+        {
+            <section class="profile-section">
+                <h2>Professional Experience</h2>
+                <p>@Model.WorkExperience</p>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ResearchInterest))
+        {
+            <section class="profile-section">
+                <h2>Research Interests</h2>
+                <p>@Model.ResearchInterest</p>
+            </section>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Publications))
+        {
+            <section class="profile-section">
+                <h2>Publications</h2>
+                <p>@Model.Publications</p>
+            </section>
+        }
+
+    </div>
+
+</section>

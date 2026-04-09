@@ -1,0 +1,34 @@
+﻿@model List<Notification>
+
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle notification-trigger" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+        <i class="fas fa-bell notif-bell"></i>
+
+        @if (Model.Any(n => !n.IsRead))
+        {
+            <span class="notif-count">@Model.Count(n => !n.IsRead)</span>
+        }
+    </a>
+
+    <ul class="dropdown-menu dropdown-menu-end notif-dropdown">
+        @if (!Model.Any())
+        {
+            <li class="text-center p-3 text-muted" style="color:aliceblue">No new notifications</li>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <li>
+                    <a class="dropdown-item notif-item"
+                       href="@Url.Action("Details", "Notifications", new { id = item.Id })">
+                        <div><strong>@item.Title</strong></div>
+                        <div class="text-muted small">@item.Message</div>
+                        <div class="text-muted small">@item.DateCreated.ToLocalTime().ToString("g")</div>
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+</li>

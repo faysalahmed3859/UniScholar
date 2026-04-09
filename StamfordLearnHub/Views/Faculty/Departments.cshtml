@@ -1,0 +1,48 @@
+﻿@model IEnumerable<Department>
+
+<section class="resources-hero"
+         style="background: url('@Url.Content("~/img/stamford_1.jpeg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h1>Our Academic Departments</h1>
+        <p>Explore programs, faculty and academic excellence across all departments.</p>
+    </div>
+</section>
+
+
+<section class="department-section">
+    <div class="container">
+
+        <div class="department-grid" id="departmentGrid">
+
+            <!-- CARD -->
+            @foreach (var dept in Model)
+            {
+                <div class="department-card" data-category="engineering">
+                 
+                        <div class="dept-img">
+                            <img src="~/@dept.DepartmentImagePath" alt="DepartmentImagePath">
+                            <span class="badge-icon"><i class="fas fa-laptop-code"></i></span>
+                        </div>
+
+                        <div class="dept-content">
+                            <h3>@dept.Name</h3>
+                            
+                        <p>
+                            @(dept.Description?.Length > 100
+                                ? dept.Description.Substring(0, 100) + "..."
+                                : dept.Description)
+                        </p>
+                            <a asp-action="FacultyByDepartment"
+                               asp-route-id="@dept.Id" class="dept-btn">Explore →</a>
+                        </div>
+                               
+                </div>
+            }
+           
+
+            <!-- ADD MORE -->
+        </div>
+    </div>
+</section>
+

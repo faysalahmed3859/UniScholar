@@ -1,0 +1,22 @@
+﻿@model StamfordLearnHub.ViewModels.UserProfileViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> signInManager;
+@inject UserManager<ApplicationUser> UserManager
+*@{
+    var currentuser = await UserManager.GetUserAsync(User);
+}
+
+<section class="confirm-hero">
+    <div class="confirm-overlay"></div>
+
+    <div class="confirm-wrapper">
+        <div class="confirm-card">
+
+            <h2>You post is created Sussesful</h2>
+            <p>Admins review Your pending post</p>
+
+            <a asp-controller="Home" asp-action="UserProfile" asp-route-id="@currentuser.Id" class="btn-back">Back to Your Profile</a>
+
+        </div>
+    </div>
+</section>

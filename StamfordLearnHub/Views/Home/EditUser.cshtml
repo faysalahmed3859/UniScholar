@@ -1,0 +1,220 @@
+﻿@model StamfordLearnHub.ViewModels.EditUserViewModel
+
+@{
+    ViewBag.Title = "Edit Profile";
+}
+
+<!-- MATCHING HERO SECTION -->
+<section class="resources-hero" style="background: url('@Url.Content("~/img/cartoon-ai-robot-character-scene.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h1>Edit Profile</h1>
+        <p>Keep your information updated to enjoy a personalized experience.</p>
+    </div>
+</section>
+
+<!-- MAIN FORM WRAPPER (same style as MakePost page) -->
+<section class="form-wrapper">
+    <form asp-action="EditUser" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="UserName" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <!-- SECTION 1: Basic Info -->
+        <div class="section-header">
+            <h3>Basic Information</h3>
+            <p>Update your primary personal details.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <div class="form-group">
+                <label>First Name</label>
+                <input asp-for="FirstName" type="text" placeholder="Enter first name">
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input asp-for="Email" type="text" disabled>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <!-- SECTION 2: Images -->
+        <div class="section-header">
+            <h3>Profile & Cover Photos</h3>
+            <p>Upload new photos to update your account appearance.</p>
+        </div>
+
+        <div class="grid-2">
+
+            <!-- Profile Photo -->
+            <div class="form-group">
+                <label>Profile Photo</label>
+
+                <div class="upload-box modern-upload" onclick="document.getElementById('profileInput').click()">
+                    <div class="upload-icon"><i class="fas fa-user"></i></div>
+                    <h4>Upload Profile Photo</h4>
+                    <p>Click to browse</p>
+                </div>
+
+                <input asp-for="UserImage" id="profileInput" type="file" hidden accept="image/*">
+                <span asp-validation-for="UserImage" class="text-danger"></span>
+
+                <div id="profilePreview" class="preview-grid"></div>
+            </div>
+
+            <!-- Cover Photo -->
+            <div class="form-group">
+                <label>Cover Photo</label>
+
+                <div class="upload-box modern-upload" onclick="document.getElementById('coverInput').click()">
+                    <div class="upload-icon"><i class="fas fa-image"></i></div>
+                    <h4>Upload Cover Photo</h4>
+                    <p>Click to browse</p>
+                </div>
+               
+                <input asp-for="CoverPhoto" id="coverInput" type="file" hidden accept="image/*">
+                <span asp-validation-for="CoverPhoto" class="text-danger"></span>
+
+                <div id="coverPreview" class="preview-grid"></div>
+            </div>
+
+        </div>
+
+        <button type="submit" class="submit-btn">Update Profile</button>
+
+    </form>
+</section>
+
+<style>
+    /* Use EXACT SAME STYLES as your MakePost page */
+
+    .form-wrapper {
+        max-width: 780px;
+        margin: 50px auto;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        border: 1px solid #e5e7eb;
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+    }
+
+        .section-header h3 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e1e1e;
+        }
+
+        .section-header p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .form-group input, .form-group select {
+            border: 1px solid #d1d5db;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            transition: .3s;
+        }
+
+            .form-group input:focus {
+                border-color: #4f46e5;
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+                outline: none;
+            }
+
+    .upload-box {
+        border: 2px dashed #c7c7c7;
+        padding: 25px;
+        text-align: center;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .upload-box:hover {
+            border-color: #333;
+        }
+
+    .upload-icon i {
+        font-size: 50px;
+        color: #555;
+        margin-bottom: 8px;
+    }
+
+    .preview-grid {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .preview-grid img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+    .submit-btn {
+        width: 200px;
+        padding: 12px;
+        background: #333;
+        color: #fff;
+        border-radius: 10px;
+        display: block;
+        margin: auto;
+        margin-top: 20px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .submit-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+</style>
+
+<script>
+    function previewImage(inputId, previewId) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+
+        input.addEventListener("change", () => {
+            preview.innerHTML = "";
+            [...input.files].forEach(file => {
+                const img = document.createElement("img");
+                img.src = URL.createObjectURL(file);
+                preview.appendChild(img);
+            });
+        });
+    }
+
+    previewImage("profileInput", "profilePreview");
+    previewImage("coverInput", "coverPreview");
+</script>

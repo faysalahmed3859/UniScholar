@@ -1,0 +1,69 @@
+﻿@model IEnumerable<StamfordLearnHub.Models.MakePost>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<!-- ===== HERO ===== -->
+<section class="page-header"
+         style="background:url('@Url.Content("~/img/brainstorm-meeting.jpg")') center/cover no-repeat;">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h2><i class="fa-solid fa-file-signature"></i> Official Application Forms</h2>
+        <p>Access and submit official university application forms easily.</p>
+    </div>
+</section>
+
+<!-- ===== APPLICATION SECTION ===== -->
+<section class="form-container">
+
+    @if (!Model.Any())
+    {
+        <div class="empty-box">
+            <i class="fa-regular fa-folder-open"></i>
+            <p>No application forms available right now.</p>
+        </div>
+    }
+    else
+    {
+        <div class="form-list">
+
+            @foreach (var form in Model)
+            {
+                <div class="form-card">
+
+                    <!-- LEFT ICON -->
+                    <div class="form-icon">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+
+                    <!-- CONTENT -->
+                    <div class="form-content">
+                        <h3>@form.Title</h3>
+
+                        <p>
+                            @(form.Description.Length > 140
+                                ? form.Description.Substring(0, 140) + "..."
+                                : form.Description)
+                        </p>
+
+                        <div class="form-meta">
+                            <span>
+                                <i class="fa-solid fa-calendar"></i>
+                                Updated: @form.Date.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ACTION -->
+                    <div class="form-action">
+                        <a href="@form.Link" target="_blank" class="apply-btn">
+                            Apply Now
+                        </a>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</section>
